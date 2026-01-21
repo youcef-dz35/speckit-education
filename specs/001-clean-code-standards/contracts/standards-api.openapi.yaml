@@ -1,0 +1,790 @@
+openapi: 3.1.0
+info:
+  title: EduAlgeria Standards API
+  description: Backend API for managing clean code standards, architecture patterns, design patterns, and technology choices
+  version: 1.0.0
+  contact:
+    name: EduAlgeria Development
+    email: eng-leads@edualgeria.dev
+
+servers:
+  - url: http://localhost:3000/api
+    description: Local development server
+  - url: https://api.edualgeria.dev/api
+    description: Production server
+
+tags:
+  - name: Standards
+    description: Manage coding standards and guidelines
+  - name: Architecture
+    description: Architecture patterns and layer definitions
+  - name: DesignPatterns
+    description: Reusable design patterns catalog
+  - name: Technology
+    description: Approved technology stack and evaluation
+  - name: CodeReview
+    description: Code review checklists and criteria
+  - name: Testing
+    description: Testing strategies and best practices
+
+paths:
+  /standards:
+    get:
+      tags:
+        - Standards
+      summary: List all coding standards
+      parameters:
+        - name: language
+          in: query
+          schema:
+            type: string
+          example: TypeScript
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [naming, organization, formatting, style]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, active, deprecated]
+      responses:
+        '200':
+          description: List of coding standards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CodingStandard'
+    
+    post:
+      tags:
+        - Standards
+      summary: Create a new coding standard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCodingStandardRequest'
+      responses:
+        '201':
+          description: Standard created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodingStandard'
+        '400':
+          description: Invalid input
+
+  /standards/{standardId}:
+    get:
+      tags:
+        - Standards
+      summary: Get a specific coding standard
+      parameters:
+        - name: standardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Coding standard details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodingStandard'
+        '404':
+          description: Standard not found
+    
+    put:
+      tags:
+        - Standards
+      summary: Update a coding standard
+      parameters:
+        - name: standardId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCodingStandardRequest'
+      responses:
+        '200':
+          description: Standard updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodingStandard'
+        '404':
+          description: Standard not found
+    
+    delete:
+      tags:
+        - Standards
+      summary: Delete a coding standard
+      parameters:
+        - name: standardId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Standard deleted
+        '404':
+          description: Standard not found
+
+  /architecture-patterns:
+    get:
+      tags:
+        - Architecture
+      summary: List all architecture patterns
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [draft, active, deprecated]
+      responses:
+        '200':
+          description: List of architecture patterns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ArchitecturePattern'
+    
+    post:
+      tags:
+        - Architecture
+      summary: Create a new architecture pattern
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateArchitecturePatternRequest'
+      responses:
+        '201':
+          description: Architecture pattern created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArchitecturePattern'
+
+  /architecture-patterns/{patternId}:
+    get:
+      tags:
+        - Architecture
+      summary: Get a specific architecture pattern
+      parameters:
+        - name: patternId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Architecture pattern details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArchitecturePattern'
+
+  /design-patterns:
+    get:
+      tags:
+        - DesignPatterns
+      summary: List all design patterns
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [creational, structural, behavioral]
+      responses:
+        '200':
+          description: List of design patterns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DesignPattern'
+    
+    post:
+      tags:
+        - DesignPatterns
+      summary: Create a new design pattern
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDesignPatternRequest'
+      responses:
+        '201':
+          description: Design pattern created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DesignPattern'
+
+  /design-patterns/{patternId}:
+    get:
+      tags:
+        - DesignPatterns
+      summary: Get a specific design pattern
+      parameters:
+        - name: patternId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Design pattern details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DesignPattern'
+
+  /technologies:
+    get:
+      tags:
+        - Technology
+      summary: List approved technologies
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [runtime, framework, library, database, tool]
+      responses:
+        '200':
+          description: List of approved technologies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechnologyChoice'
+    
+    post:
+      tags:
+        - Technology
+      summary: Approve a new technology
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTechnologyChoiceRequest'
+      responses:
+        '201':
+          description: Technology approved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnologyChoice'
+
+  /technologies/{techId}:
+    get:
+      tags:
+        - Technology
+      summary: Get technology details
+      parameters:
+        - name: techId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Technology details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnologyChoice'
+
+  /technology-evaluations:
+    post:
+      tags:
+        - Technology
+      summary: Evaluate a candidate technology against standards
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluateTechnologyRequest'
+      responses:
+        '200':
+          description: Evaluation results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnologyEvaluation'
+        '400':
+          description: Invalid technology or criteria
+
+  /code-review-criteria:
+    get:
+      tags:
+        - CodeReview
+      summary: List code review checklist items
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [architecture, testing, security, performance, readability]
+        - name: applicableTo
+          in: query
+          schema:
+            type: string
+            enum: [backend, frontend, both]
+      responses:
+        '200':
+          description: List of review criteria
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CodeReviewCriteria'
+
+  /code-review-checklist:
+    post:
+      tags:
+        - CodeReview
+      summary: Generate code review checklist for a PR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateChecklistRequest'
+      responses:
+        '200':
+          description: Generated checklist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeReviewChecklist'
+
+  /testing-strategies:
+    get:
+      tags:
+        - Testing
+      summary: List testing strategies
+      parameters:
+        - name: testType
+          in: query
+          schema:
+            type: string
+            enum: [unit, integration, e2e, contract]
+      responses:
+        '200':
+          description: List of testing strategies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TestingStrategy'
+
+components:
+  schemas:
+    CodingStandard:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+          enum: [naming, organization, formatting, style]
+        language:
+          type: string
+        rule:
+          type: string
+        pattern:
+          type: string
+        examples:
+          type: object
+          properties:
+            good:
+              type: array
+              items:
+                type: string
+            bad:
+              type: array
+              items:
+                type: string
+        rationale:
+          type: string
+        severity:
+          type: string
+          enum: [error, warning, info]
+        automaticallyEnforceable:
+          type: boolean
+        version:
+          type: string
+        status:
+          type: string
+          enum: [draft, active, deprecated]
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateCodingStandardRequest:
+      type: object
+      required:
+        - name
+        - category
+        - language
+        - rule
+        - examples
+        - rationale
+        - severity
+        - automaticallyEnforceable
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+          enum: [naming, organization, formatting, style]
+        language:
+          type: string
+        rule:
+          type: string
+        pattern:
+          type: string
+        examples:
+          type: object
+        rationale:
+          type: string
+        severity:
+          type: string
+          enum: [error, warning, info]
+        automaticallyEnforceable:
+          type: boolean
+        toolConfiguration:
+          type: object
+
+    ArchitecturePattern:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        diagramUrl:
+          type: string
+        layerDefinition:
+          type: object
+        dependencyRules:
+          type: object
+        applicableTo:
+          type: array
+          items:
+            type: string
+            enum: [backend, frontend, both]
+        rationale:
+          type: string
+        status:
+          type: string
+        version:
+          type: string
+
+    CreateArchitecturePatternRequest:
+      type: object
+      required:
+        - name
+        - description
+        - layerDefinition
+        - dependencyRules
+        - applicableTo
+        - rationale
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        diagramUrl:
+          type: string
+        layerDefinition:
+          type: object
+        dependencyRules:
+          type: object
+        applicableTo:
+          type: array
+        rationale:
+          type: string
+
+    DesignPattern:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          type: string
+          enum: [creational, structural, behavioral]
+        problem:
+          type: string
+        solution:
+          type: string
+        consequences:
+          type: string
+        codeExample:
+          type: string
+        applicableLanguages:
+          type: array
+          items:
+            type: string
+        usageFrequency:
+          type: string
+        status:
+          type: string
+
+    CreateDesignPatternRequest:
+      type: object
+      required:
+        - name
+        - type
+        - problem
+        - solution
+        - consequences
+        - codeExample
+        - applicableLanguages
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [creational, structural, behavioral]
+        problem:
+          type: string
+        solution:
+          type: string
+        consequences:
+          type: string
+        codeExample:
+          type: string
+        applicableLanguages:
+          type: array
+        usageFrequency:
+          type: string
+
+    TechnologyChoice:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          type: string
+        version:
+          type: string
+        purpose:
+          type: string
+        evaluationScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        rationale:
+          type: string
+        usageGuidelines:
+          type: string
+        deprecationStatus:
+          type: string
+        supportUntil:
+          type: string
+          format: date
+
+    CreateTechnologyChoiceRequest:
+      type: object
+      required:
+        - name
+        - category
+        - version
+        - purpose
+        - evaluationScore
+        - rationale
+        - usageGuidelines
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        version:
+          type: string
+        purpose:
+          type: string
+        evaluationScore:
+          type: integer
+        rationale:
+          type: string
+        usageGuidelines:
+          type: string
+        deprecationStatus:
+          type: string
+
+    EvaluateTechnologyRequest:
+      type: object
+      required:
+        - technologyName
+        - version
+        - purpose
+      properties:
+        technologyName:
+          type: string
+        version:
+          type: string
+        purpose:
+          type: string
+        currentlyUsing:
+          type: boolean
+
+    TechnologyEvaluation:
+      type: object
+      properties:
+        technology:
+          type: string
+        version:
+          type: string
+        score:
+          type: integer
+        criteria:
+          type: object
+          properties:
+            maintainability:
+              type: integer
+            performance:
+              type: integer
+            community_support:
+              type: integer
+            security:
+              type: integer
+        recommendation:
+          type: string
+          enum: [approved, conditional, rejected]
+        rationale:
+          type: string
+
+    CodeReviewCriteria:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        checklistItemId:
+          type: string
+        category:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        failureCriteria:
+          type: string
+        passCriteria:
+          type: string
+        priority:
+          type: string
+          enum: [blocker, major, minor]
+        automatable:
+          type: boolean
+
+    GenerateChecklistRequest:
+      type: object
+      required:
+        - pullRequestType
+      properties:
+        pullRequestType:
+          type: string
+          enum: [feature, bugfix, refactor, chore]
+        targetArea:
+          type: string
+          enum: [backend, frontend, infrastructure]
+        estimatedLines:
+          type: integer
+
+    CodeReviewChecklist:
+      type: object
+      properties:
+        checklistId:
+          type: string
+          format: uuid
+        generatedAt:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CodeReviewCriteria'
+        estimatedReviewTime:
+          type: integer
+          description: Estimated review time in minutes
+
+    TestingStrategy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        testType:
+          type: string
+          enum: [unit, integration, e2e, contract]
+        language:
+          type: string
+        tool:
+          type: string
+        coverageTarget:
+          type: integer
+        description:
+          type: string
+        guidelines:
+          type: string
+        exampleTestCode:
+          type: string
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
